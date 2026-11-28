@@ -1,22 +1,13 @@
-/* ============================================================
-   Harbourline Home Loans — shared behaviour (vanilla ES module)
-   All integrations are simulated client-side: no API keys, no
-   server. Swap the CONFIG values for real endpoints when going
-   live. See README.md.
-   ============================================================ */
 
 const CONFIG = {
   site: "Harbourline Home Loans",
   source: "harbourline-demo",
-  // Replace with your real GoHighLevel inbound webhook URL:
   ghlWebhook: "https://actions.highlevel.com/webhook/EXAMPLE-TOKEN",
-  // Replace with your real Calendly link or embed:
   calendlyUrl: "https://calendly.com/your-link",
   phone: "(02) 9000 1234",
   slots: ["9:00 AM", "10:30 AM", "1:00 PM", "3:30 PM", "5:00 PM"],
 };
 
-/* ---------- storage helpers ---------- */
 const KEYS = {
   leads: "harbourline_leads",
   bookings: "harbourline_bookings",
@@ -35,7 +26,6 @@ function saveJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (e) {
-    /* storage unavailable: demo still works in memory */
   }
 }
 
@@ -46,7 +36,6 @@ const state = Object.assign(
 state.events = state.events || [];
 state.payloads = state.payloads || [];
 
-/* ---------- tracking ---------- */
 window.dataLayer = window.dataLayer || [];
 
 function track(event, data = {}) {
@@ -83,11 +72,10 @@ function clearDemoData() {
     localStorage.removeItem(KEYS.leads);
     localStorage.removeItem(KEYS.bookings);
     localStorage.removeItem(KEYS.inspector);
-  } catch (e) { /* ignore */ }
+  } catch (e) { }
   renderInspector();
 }
 
-/* ---------- small utils ---------- */
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
@@ -132,9 +120,6 @@ function ghlPayload({ firstName, lastName = "", email, phone, purpose, extraTags
   };
 }
 
-/* ============================================================
-   Mobile navigation
-   ============================================================ */
 const navToggle = $(".nav-toggle");
 const mainNav = $(".main-nav");
 if (navToggle && mainNav) {
@@ -150,9 +135,6 @@ if (navToggle && mainNav) {
   );
 }
 
-/* ============================================================
-   CTA click tracking — every [data-cta] element
-   ============================================================ */
 $$("[data-cta]").forEach((el) => {
   el.addEventListener("click", () => {
     track("cta_click", {
@@ -163,9 +145,6 @@ $$("[data-cta]").forEach((el) => {
   });
 });
 
-/* ============================================================
-   Integration Inspector (drawer)
-   ============================================================ */
 const devMode = new URLSearchParams(location.search).get("dev") === "1";
 const inspector = document.createElement("aside");
 inspector.className = "inspector";
@@ -267,9 +246,6 @@ $('[data-action="clear"]', inspector).addEventListener("click", () => {
   track("demo_data_cleared", {});
 });
 
-/* ============================================================
-   Chatbot — Harbourline Assistant (rule-based, no API keys)
-   ============================================================ */
 const launcher = $("#chat-launcher");const panel = document.createElement("section");
 panel.className = "chat-panel";
 panel.id = "chat-panel";
@@ -324,15 +300,11 @@ $(".chat-head button", panel).addEventListener("click", () => {
   closeChat();
   if (launcher) launcher.focus();
 });
-// Close on Escape, or on a tap outside the panel and the launcher.
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !panel.hidden) closeChat();
 });
-// pointerdown, not click: iOS Safari sends no click for a tap on plain content.
 document.addEventListener("pointerdown", (e) => {
   if (panel.hidden) return;
-  // composedPath() is fixed at dispatch, so it still works when a quick-reply
-  // button removes itself from the DOM during the click.
   const path = e.composedPath();
   if (path.includes(panel) || (launcher && path.includes(launcher))) return;
   closeChat();
@@ -551,9 +523,6 @@ function goTo(page) {
 }
 function goTel() { location.href = "tel:+61290001234"; }
 
-/* ============================================================
-   Newsletter (footer) — simulated Kit / Mailchimp signup
-   ============================================================ */
 function newsletterSignup(email, opts = {}) {
   const firstName = (opts.firstName || "").trim();
   const payload = {
@@ -588,12 +557,8 @@ $$(".newsletter").forEach((form) => {
   });
 });
 
-/* ============================================================
-   Enquiry form (contact page) — simulated GoHighLevel lead
-   ============================================================ */
 const enquiryForm = $("#enquiry-form");
 if (enquiryForm) {
-  // Pre-fill loan purpose from ?service=
   const svc = new URLSearchParams(location.search).get("service");
   const purposeEl = $("#f-purpose", enquiryForm);
   if (svc && purposeEl && [...purposeEl.options].some((o) => o.value === svc)) {
@@ -672,9 +637,6 @@ if (enquiryForm) {
   });
 }
 
-/* ============================================================
-   Booking widget (contact page) — simulated Calendly
-   ============================================================ */
 const booking = $("#booking");
 if (booking) {
   const days = [];
@@ -777,9 +739,6 @@ if (booking) {
   });
 }
 
-/* ============================================================
-   Borrowing power estimator (home page)
-   ============================================================ */
 const calc = $("#calculator");
 if (calc) {
   const inputs = ["income", "partner", "expenses", "dependants", "debts"].map((k) => $("#" + k, calc));
@@ -843,5 +802,4 @@ if (calc) {
   });
 }
 
-/* ---------- initial render ---------- */
 renderInspector();
